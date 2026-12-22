@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AdCalc | Calculator de campanii</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f1;color:#172e29;font:16px/1.45 system-ui,sans-serif}
+main,header{width:min(1020px,92%);margin:auto}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:21px 0;border-bottom:1px solid #d5ded6}
+.brand{font-size:23px;letter-spacing:-1px;font-weight:780;display:flex;align-items:center;gap:9px}
+svg{vertical-align:middle}
+small,footer,p{color:#53665f}
+h1{font-size:clamp(29px,4vw,46px);line-height:1.12;letter-spacing:-.05em;margin:40px 0 10px}
+p{margin:0 0 28px}
+.layout{display:grid;grid-template-columns:1fr 1.08fr;gap:22px}
+section{min-width:0;background:white;border-radius:22px;padding:clamp(19px,3vw,32px);border:1px solid #dce4dc}
+h2{font-size:20px;letter-spacing:-.6px;margin:0}
+input,select,button{font:inherit;color:inherit;border:1px solid #ced8d2;border-radius:10px;background:white;padding:10px 12px}
+button,select{cursor:pointer;font-size:14px;font-weight:600}
+button:hover,select:hover{background:#edf4e9}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #33a987;outline-offset:2px}
+label{display:block;font-size:14px;font-weight:550;margin-top:18px}
+input{width:100%;margin-top:5px;font-size:17px;font-weight:500;line-height:1.4;font-variant-numeric:tabular-nums}
+input[aria-invalid=true]{border-color:#b22b24}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#note{display:block;margin:14px 0;min-height:20px}
+.warn{color:#a7241c}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.results{background:#103b33;color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:20px;border:0}
+.results small{color:#c0d8cf;display:block}
+#roas{font-size:clamp(39px,5vw,63px);color:#ccf58c;font-weight:650;letter-spacing:-.05em;line-height:1.3}
+output{display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.bars{font-size:13px}
+.track{height:8px;background:#ffffff20;border-radius:8px;margin:6px 0 12px}
+.track div{height:100%;border-radius:8px;background:#8fdccb}
+#revenueBar{background:#ccf58c}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.stats div{border-top:1px solid #ffffff30;padding-top:12px}
+.stats output{font-size:clamp(19px,2vw,24px);letter-spacing:-.04em;font-weight:600}
+#csv{display:flex;align-items:center;gap:8px;justify-content:center;background:#ccf58c;color:#133a30;border:0;padding:13px}
+#csv:hover{background:#dcffab}
+footer{padding:22px 0 32px;font-size:13px;flex-wrap:wrap}
+@media(max-width:740px){.layout{grid-template-columns:1fr}h1{margin-top:27px}.pair{gap:10px}header{padding:15px 0}section{border-radius:16px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg aria-hidden="true" width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#103b33"/><path d="M9 25v-6m9 6V13m9 12V8" stroke="#ccf58c" stroke-width="4" stroke-linecap="round"/></svg>AdCalc</div>
+<small>Google Ads &nbsp; / &nbsp; Meta Ads</small>
+</header>
+<main>
+<h1>Calculator de campanii</h1>
+<p>Folosește date din aceeași perioadă. Rezultatele se actualizează pe măsură ce scrii.</p>
+<div class="layout">
+<section>
+<div class="row"><h2>Datele campaniei</h2>
+<select id="currency" aria-label="Monedă"><option>RON</option><option>MDL</option><option>EUR</option><option>USD</option><option>GBP</option></select></div>
+<label>Cheltuieli cu reclamele<input id="spend" inputmode="decimal" placeholder="0,00"></label>
+<label>Venit atribuit reclamelor<input id="revenue" inputmode="decimal" placeholder="0,00"></label>
+<div class="pair">
+<label>Afișări<input id="impressions" inputmode="numeric" placeholder="0"></label>
+<label>Clicuri<input id="clicks" inputmode="numeric" placeholder="0"></label>
+</div>
+<label>Conversii<input id="conversions" inputmode="decimal" placeholder="0"></label>
+<small id="note" role="status"></small>
+<div class="actions"><button id="clear">Șterge datele</button><button id="example">Încarcă exemplul</button></div>
+</section>
+<section class="results" aria-label="Rezultate">
+<div aria-live="polite"><small>ROAS · Venit raportat la cheltuieli</small>
+<output id="roas"></output></div>
+<div class="bars">
+<div class="row">Cheltuieli<output id="costTotal"></output></div>
+<div class="track"><div id="costBar"></div></div>
+<div class="row">Venit atribuit<output id="revenueTotal"></output></div>
+<div class="track"><div id="revenueBar"></div></div>
+</div>
+<div class="stats">
+<div><small>CPA · Cost pe conversie</small><output id="cpa"></output></div>
+<div><small>CTR · Rata de clic</small><output id="ctr"></output></div>
+<div><small>CPC · Cost pe clic</small><output id="cpc"></output></div>
+<div><small>CVR · Conversii pe clic</small><output id="cvr"></output></div>
+</div>
+<button id="csv"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Descarcă raportul CSV</button>
+</section>
+</div>
+<footer><span>Datele rămân în browser. Schimbarea monedei nu convertește sumele.</span><span>ROAS indică venitul, nu profitul.</span></footer>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const fields = ['spend','revenue','impressions','clicks','conversions'].map(byId);
+const demo = ['1250','5250','50000','1500','45'];
+const number = new Intl.NumberFormat('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function readField(input){
+  const value = input.value.trim().replace(/[\u00a0\u202f]/g,' ');
+  if (!value) return null;
+  const count = ['impressions','clicks'].includes(input.id);
+  const pattern = count ? /^(?:\d+|\d{1,3}(?: \d{3})+)$/ :
+    /^(?:\d+|\d{1,3}(?: \d{3})+)(?:[.,]\d{1,2})?$/;
+  const n = Number(value.replaceAll(' ','').replace(',','.'));
+  return pattern.test(value) && n <= 999999999999 ? n : NaN;
+}
+
+function ratio(a,b,multiplier=1){
+  return Number.isFinite(a) && b > 0 ? a / b * multiplier : null;
+}
+
+function calculate([cost,revenue,impressions,clicks,conversions]){
+  return {
+    roas:ratio(revenue,cost), cpa:ratio(cost,conversions),
+    ctr:ratio(clicks,impressions,100), cpc:ratio(cost,clicks),
+    cvr:ratio(conversions,clicks,100)
+  };
+}
+
+function update(){
+  const data = fields.map(readField);
+  const invalid = data.some(Number.isNaN);
+  fields.forEach((f,i)=>f.setAttribute('aria-invalid',String(Number.isNaN(data[i]))));
+  const isDemo = fields.every((f,i)=>f.value===demo[i]);
+  byId('note').classList.toggle('warn',invalid);
+  byId('note').textContent = invalid ? 'Verifică valorile. Folosește numere pozitive sau zero, cu cel mult două zecimale. Afișările și clicurile trebuie să fie întregi.' :
+    isDemo ? 'Date fictive de exemplu. Le poți înlocui.' : 'Lasă gol ce nu cunoști. Scrie zero pentru valori nule.';
+  const unit = ' '+byId('currency').value;
+  const suffix = {roas:'×',cpa:unit,ctr:'%',cpc:unit,cvr:'%'};
+  const metrics = calculate(data);
+  const display = (id,n,end) => byId(id).value = Number.isFinite(n) ? number.format(n)+end : '—';
+  for(const [key,n] of Object.entries(metrics)) display(key,n,suffix[key]);
+  const max = Math.max(...data.slice(0,2).filter(Number.isFinite),0);
+  ['cost','revenue'].forEach((key,i)=>{
+    display(key+'Total',data[i],unit);
+    byId(key+'Bar').style.width = (max && Number.isFinite(data[i]) ? data[i]/max*100 : 0)+'%';
+  });
+  byId('csv').disabled = invalid || !data.some(Number.isFinite);
+  return {data,metrics};
+}
+
+function populate(values){
+  fields.forEach((f,i)=>f.value=values[i] ?? '');
+  update();
+}
+byId('csv').onclick = () => {
+  const {data,metrics} = update();
+  const header = ['Currency','Spend','Revenue','Impressions','Clicks','Conversions','ROAS','CPA','CTR (%)','CPC','CVR (%)'];
+  const row = [byId('currency').value,...data,...Object.values(metrics).map(n=>n===null?'':n.toFixed(4))];
+  const file = new Blob([header.join(',')+'\r\n'+row.join(',')+'\r\n'],{type:'text/csv;charset=utf-8'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = 'ads-metrics.csv';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+byId('clear').onclick = () => {populate([]); fields[0].focus();};
+byId('example').onclick = () => populate(demo);
+fields.forEach(f=>f.addEventListener('input',update));
+byId('currency').onchange = update;
+populate(demo);
+</script>
+</body>
+</html>
